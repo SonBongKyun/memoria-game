@@ -127,7 +127,7 @@ bool FEastRoadS398Test::RunTest(const FString&)
                     // Kairos and the three are never in one scene.
                     bKairosApart &= bKairos ? !(Who == TEXT("Arrel") || Who == TEXT("Elia") || Who == TEXT("Tobias")) : Who != TEXT("Kairos");
                     // Black, except Kairos's own room over his unsent-report desk.
-                    if (R.Presentation.bHasCg) bArt &= R.Presentation.Cg.IsEmpty() || (bKairos && R.Presentation.Cg == Unsent);
+                    if (R.Presentation.bHasCg) bArt &= R.Presentation.Cg.IsEmpty() || (bKairos && R.Presentation.Cg == Unsent) || (I == 0 && R.Presentation.Cg == ScenePicture(G));
                 }
             }
     TestTrue(TEXT("Rows indexed, in Korean"), bRows);

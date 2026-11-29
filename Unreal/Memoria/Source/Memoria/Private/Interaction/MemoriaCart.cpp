@@ -444,6 +444,8 @@ bool AMemoriaCart::Board()
 
     const FAttachmentTransformRules Snap = FAttachmentTransformRules::SnapToTargetNotIncludingScale;
     Pawn->AttachToComponent(SeatArrel, Snap);
+    // S403 (Gemini T-26 Minor-A): the field camera hangs off the pawn; keep it facing north while the cart turns.
+    if (USceneComponent* PawnRoot = Pawn->GetRootComponent()) { PawnRoot->SetUsingAbsoluteRotation(true); PawnRoot->SetWorldRotation(FRotator::ZeroRotator); }
     EliaActor->AttachToComponent(SeatElia, Snap);
     TobiasActor->AttachToComponent(SeatTobias, Snap);
     ArrelFigure->SetSeated(true);
@@ -491,6 +493,7 @@ void AMemoriaCart::GetDown()
         Actor->SetActorLocation(FVector(At.X, At.Y, Ground.Z));
     };
     Place(Pawn, 150.f, 20.f);
+    if (Pawn) { if (USceneComponent* PawnRoot = Pawn->GetRootComponent()) PawnRoot->SetUsingAbsoluteRotation(false); Pawn->SetActorRotation(FRotator::ZeroRotator); }
     Place(EliaActor, 150.f, 90.f);
     Place(TobiasActor, 210.f, 50.f);
 

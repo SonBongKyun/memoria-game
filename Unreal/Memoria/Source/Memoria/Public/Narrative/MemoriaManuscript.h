@@ -78,6 +78,8 @@ namespace MemoriaManuscript
     MEMORIA_API bool IsScene(const FString& Group);
     MEMORIA_API TArray<FString> SceneGroups();
     MEMORIA_API UMemoriaFieldAsset* BuildScene(UObject* Outer, const FString& Group, int32 Burned);
+    // S403: the Round 10 picture that opens a scene, or empty.
+    MEMORIA_API FString ScenePicture(const FString& Group);
     // The road a closed chapter's exit takes once the story has moved on (Drift -> the Seam after Chapter 5).
     MEMORIA_API FString RoadOnward(const FString& Map, const FMemoriaRunSnapshot& Run);
 }

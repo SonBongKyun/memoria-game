@@ -100,7 +100,7 @@ bool FStormRoadS401Test::RunTest(const FString&)
         if (G.StartsWith(TEXT("ms_storm_")))
             if (const auto* A = BuildScene(GetTransientPackage(), G, 0))
             {
-                bDark &= A->Definition.Rows.Num() > 0 && A->Definition.Rows[0].Presentation.bHasCg && A->Definition.Rows[0].Presentation.Cg.IsEmpty();
+                bDark &= A->Definition.Rows.Num() > 0 && A->Definition.Rows[0].Presentation.bHasCg && (A->Definition.Rows[0].Presentation.Cg.IsEmpty() || A->Definition.Rows[0].Presentation.Cg == ScenePicture(G));
                 for (int32 I = 0; I < A->Definition.Rows.Num(); ++I, ++Rows)
                 {
                     const auto& R = A->Definition.Rows[I];
@@ -113,7 +113,7 @@ bool FStormRoadS401Test::RunTest(const FString&)
                     if (Who == TEXT("Tobias")) bFaces &= R.Presentation.Portrait == TEXT("tobias_neutral");
                     if (Who == TEXT("Veil") || Who == TEXT("Courier") || Who == TEXT("Envoy") || Who == TEXT("Driver")) bFaces &= !R.Presentation.bHasPortrait;
                     // The storm pictures are UNSAFE (drawn swords): only black.
-                    if (R.Presentation.bHasCg) bDark &= R.Presentation.Cg.IsEmpty();
+                    if (R.Presentation.bHasCg) bDark &= R.Presentation.Cg.IsEmpty() || (I == 0 && R.Presentation.Cg == ScenePicture(G));
                     bNoDraw &= !R.Text.NarrateKo.Contains(TEXT("칼을 뽑")) && !R.Text.NarrateKo.Contains(TEXT("검을 뽑아"));
                 }
             }

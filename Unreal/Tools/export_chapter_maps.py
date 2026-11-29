@@ -534,7 +534,8 @@ MANUSCRIPT = {
         'ambient_npcs': [{'position': [656.0, 176.0], 'preset': 'villager_m', 'still': True, 'face': [688.0, 208.0]},
                          {'position': [688.0, 80.0], 'preset': 'villager_m', 'still': True, 'face': [640.0, 80.0]},
                          {'position': [656.0, 144.0], 'preset': 'villager_f', 'still': True, 'face': [656.0, 100.0]},
-                         {'position': [720.0, 112.0], 'preset': 'traveler', 'still': True, 'face': [720.0, 160.0]}],
+                         # S403 (T-27): the man in the grey coat with the scar wears his own look.
+                         {'position': [720.0, 112.0], 'preset': 'scarred_man', 'still': True, 'face': [720.0, 160.0]}],
         'ambient_npcs_gate': 'ch18_post',
     },
     # S396: 최종본 27화 「조용함의 무게」 to 30화 「어머니의 자장가」 on the Arcane ground again (Gemini's T-14 and T-17

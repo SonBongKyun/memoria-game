@@ -108,7 +108,7 @@ bool FRidgeFarmhouseS385Test::RunTest(const FString&)
                     bNamedLate &= b23 || !Ko.Contains(TEXT("토비아스"));
                     // The books stay shut: no line opens one.
                     bShut &= !Ko.Contains(TEXT("표지를 열었")) && !Ko.Contains(TEXT("책을 펼쳤"));
-                    if (R.Presentation.bHasCg) { bArt &= R.Presentation.Cg.IsEmpty() || (R.Presentation.Cg == Ink && b23); Shown = R.Presentation.Cg; }
+                    if (R.Presentation.bHasCg) { bArt &= R.Presentation.Cg.IsEmpty() || (R.Presentation.Cg == Ink && b23) || (I == 0 && R.Presentation.Cg == MemoriaManuscript::ScenePicture(G)); Shown = R.Presentation.Cg; }
                     // His desk is the past only: nobody speaks over it.
                     bInkAlone &= !(Shown == Ink && R.Text.bHasSpeaker);
                 }

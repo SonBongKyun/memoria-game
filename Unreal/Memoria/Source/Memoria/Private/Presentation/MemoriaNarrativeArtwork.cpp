@@ -98,6 +98,20 @@ const TArray<FMemoriaArtworkSource>& Sources()
         {TEXT("res://assets/portraits/elia_face_silver_v1.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_elia_face_silver_v1"), false},
         // S393 Chapter 16 (25-26화): Kairos's plain face (no sigil); Arcane from above; Kairos at his desk with the unsent report.
         {TEXT("res://assets/portraits/kairos_face_neutral.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_kairos_face_neutral"), false},
+        // S403 Round 10: pictures drawn for Chapters 14-19 (Gemini T-29, Grok T-30).
+        {TEXT("res://assets/cg/generated/r10/cg_ch14_roofless_night.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch14_roofless_night"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch14_tobias_dawn.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch14_tobias_dawn"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch15_dry_wells_pasture.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch15_dry_wells_pasture"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch15_two_books.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch15_two_books"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch16_third_booth.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch16_third_booth"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch17_candle_room.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch17_candle_room"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch17_hanna_board.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch17_hanna_board"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch17_lullaby.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch17_lullaby"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch17_south_gate.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch17_south_gate"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch18_fourth_mile_bend.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch18_fourth_mile_bend"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch18_unlit_post.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch18_unlit_post"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch19_purple_storm.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch19_purple_storm"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch19_thin_trees.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch19_thin_trees"), false},
         // S401 Chapter 19 (36화, 39화): Nera's face (Gemini T-23: SAFE).
         {TEXT("res://assets/portraits/nera_face_neutral.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_nera_face_neutral"), false},
         {TEXT("res://assets/cg/generated/env_gray_belt_panorama.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_env_gray_belt_panorama"), false},

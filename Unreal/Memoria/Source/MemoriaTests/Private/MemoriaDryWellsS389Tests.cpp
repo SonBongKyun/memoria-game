@@ -95,7 +95,7 @@ bool FDryWellsS389Test::RunTest(const FString&)
                     // 24화: only the three speak. Kairos does not appear before 26화.
                     bCast &= !R.Text.bHasSpeaker || R.Text.Speaker == TEXT("Arrel") || R.Text.Speaker == TEXT("Elia") || R.Text.Speaker == TEXT("Tobias");
                     if (R.Text.Speaker == TEXT("Tobias")) bFaces &= R.Presentation.Portrait == TEXT("tobias_neutral");
-                    bNoArt &= !R.Presentation.bHasCg;
+                    bNoArt &= !R.Presentation.bHasCg || (I == 0 && R.Presentation.Cg == MemoriaManuscript::ScenePicture(G)); // S403: Round 10 pictures
                     const FString Ko = R.Text.bHasTextKo ? R.Text.TextKo : R.Text.NarrateKo;
                     // The books open quietly: nothing glows, no light comes off a page.
                     bNoGlow &= !Ko.Contains(TEXT("빛"));
