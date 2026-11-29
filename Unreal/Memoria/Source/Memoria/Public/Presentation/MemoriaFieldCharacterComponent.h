@@ -110,6 +110,8 @@ private:
     bool InitializeTobias();
     // T-21: Hanna. Reuses a townsperson rig; the grey coat, white streaks, hat and bag are applied in code.
     bool InitializeHanna();
+    // T-27: the yard man (35화). Preset scarred_man. Grey coat, black hair, a pale scar. No weapon.
+    bool InitializeScarredMan();
     // T-18: cooked copies of the coat and hair graphs. Null until the assets exist; the looks load them.
     // T-21: Hanna's combined look. One slot on the donor, so coat and hair share this asset.
     UPROPERTY()
@@ -118,6 +120,8 @@ private:
     TObjectPtr<UMaterialInterface> TobiasCoatMaterial;
     UPROPERTY()
     TObjectPtr<UMaterialInterface> HannaLookMaterial;
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> ScarredManLookMaterial;
     bool CreateSkeletal(USkeletalMesh* Mesh, UAnimSequence* Idle, UAnimSequence* WalkClip);
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActionClip;
     FString CharacterId;

@@ -75,7 +75,43 @@ bool SaveCartLook(const TCHAR* PackageName, const FLinearColor& Color, float Rou
     Args.SaveFlags = SAVE_NoError;
     return UPackage::SavePackage(Package, Surface, *File, Args);
 }
+
+FLinearColor ReadCartConstant(const UMaterialInterface* Material)
+{
+    const UMaterial* Source = Material ? Material->GetMaterial() : nullptr;
+    const UMaterialEditorOnlyData* Editor = Source ? Source->GetEditorOnlyData() : nullptr;
+    const auto* Base = Editor ? Cast<UMaterialExpressionConstant3Vector>(Editor->BaseColor.Expression) : nullptr;
+    return Base ? Base->Constant : FLinearColor(-1.f, -1.f, -1.f);
+}
+
+bool WriteCartConstant(UMaterial* Surface, const FLinearColor& Color, float Roughness)
+{
+    if (!Surface) return false;
+    UMaterialEditorOnlyData* Editor = Surface->GetEditorOnlyData();
+    auto* Base = Editor ? Cast<UMaterialExpressionConstant3Vector>(Editor->BaseColor.Expression) : nullptr;
+    auto* Rough = Editor ? Cast<UMaterialExpressionConstant>(Editor->Roughness.Expression) : nullptr;
+    if (!Base || !Rough) return false;
+    Base->Constant = Color;
+    Rough->R = Roughness;
+    Surface->PostEditChange();
+    if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+    const FMaterialResource* Resource = Surface->GetMaterialResource(GMaxRHIShaderPlatform);
+    if (!Resource || Resource->GetCompileErrors().Num()) return false;
+    UPackage* Package = Surface->GetOutermost();
+    const FString File = FPackageName::LongPackageNameToFilename(Package->GetName(), FPackageName::GetAssetPackageExtension());
+    FSavePackageArgs Args;
+    Args.TopLevelFlags = RF_Public | RF_Standalone;
+    Args.SaveFlags = SAVE_NoError;
+    return UPackage::SavePackage(Package, Surface, *File, Args);
+}
 #endif
+
+bool CartColorMatches(const FLinearColor& Have, const FLinearColor& Want)
+{
+    return FMath::IsNearlyEqual(Have.R, Want.R, 0.004f)
+        && FMath::IsNearlyEqual(Have.G, Want.G, 0.004f)
+        && FMath::IsNearlyEqual(Have.B, Want.B, 0.004f);
+}
 
 UMaterialInterface* CartLook(const TCHAR* PackageName, const TCHAR* ObjectPath, const FLinearColor& Color, float Roughness)
 {
@@ -162,14 +198,51 @@ AMemoriaCart::AMemoriaCart()
     Wheel(TEXT("CartWheelL"), -82.f);
     Wheel(TEXT("CartWheelR"), 82.f);
 
-    Box(TEXT("CartHorseBody"), Root, FVector(260.f, 0.f, 108.f), FVector(1.55f, 0.42f, 0.55f));
-    Box(TEXT("CartHorseNeck"), Root, FVector(335.f, 0.f, 142.f), FVector(0.28f, 0.18f, 0.48f), FRotator(-42.f, 0.f, 0.f));
-    Box(TEXT("CartHorseHead"), Root, FVector(368.f, 0.f, 168.f), FVector(0.38f, 0.16f, 0.20f));
-    Box(TEXT("CartHorseLeg0"), Root, FVector(205.f, -14.f, 42.f), FVector(0.10f, 0.10f, 0.84f));
-    Box(TEXT("CartHorseLeg1"), Root, FVector(205.f, 14.f, 42.f), FVector(0.10f, 0.10f, 0.84f));
-    Box(TEXT("CartHorseLeg2"), Root, FVector(310.f, -14.f, 42.f), FVector(0.10f, 0.10f, 0.84f));
-    Box(TEXT("CartHorseLeg3"), Root, FVector(310.f, 14.f, 42.f), FVector(0.10f, 0.10f, 0.84f));
-    Box(TEXT("CartHorseTail"), Root, FVector(178.f, 0.f, 118.f), FVector(0.32f, 0.06f, 0.06f));
+    // A barrel, a neck, a head with ears, and four legs that bend at the hock.
+    // The engine cylinder is 100cm along local Z with radius 50. MakeFromZX points that axis along the horse.
+    auto Tube = [&](const TCHAR* Name, const FVector& A, const FVector& B, float Radius)
+    {
+        const FVector Delta = B - A;
+        const float Len = FMath::Max(Delta.Size(), 1.f);
+        UStaticMeshComponent* Mesh = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Mesh->SetupAttachment(Root);
+        Mesh->SetStaticMesh(WheelAsset);
+        Mesh->SetRelativeLocation((A + B) * 0.5f);
+        Mesh->SetRelativeRotation(FRotationMatrix::MakeFromZ(Delta.GetSafeNormal()).Rotator());
+        Mesh->SetRelativeScale3D(FVector(Radius / 50.f, Radius / 50.f, Len / 100.f));
+        Mesh->SetMobility(EComponentMobility::Movable);
+        Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Mesh->SetGenerateOverlapEvents(false);
+        Mesh->SetCastShadow(true);
+        return Mesh;
+    };
+    {
+        UStaticMeshComponent* Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CartHorseBody"));
+        Body->SetupAttachment(Root);
+        Body->SetStaticMesh(WheelAsset);
+        Body->SetRelativeLocation(FVector(248.f, 0.f, 112.f));
+        Body->SetRelativeRotation(FRotationMatrix::MakeFromZX(FVector::XAxisVector, FVector::YAxisVector).Rotator());
+        Body->SetRelativeScale3D(FVector(0.46f, 0.58f, 1.50f));
+        Body->SetMobility(EComponentMobility::Movable);
+        Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Body->SetGenerateOverlapEvents(false);
+        Body->SetCastShadow(true);
+    }
+    Tube(TEXT("CartHorseNeck"), FVector(318.f, 0.f, 128.f), FVector(352.f, 0.f, 164.f), 9.f);
+    Box(TEXT("CartHorseHead"), Root, FVector(368.f, 0.f, 166.f), FVector(0.30f, 0.14f, 0.16f));
+    Box(TEXT("CartHorseMuzzle"), Root, FVector(388.f, 0.f, 156.f), FVector(0.18f, 0.09f, 0.08f));
+    Box(TEXT("CartHorseEarL"), Root, FVector(360.f, -7.f, 184.f), FVector(0.035f, 0.04f, 0.12f), FRotator(0.f, 0.f, 12.f));
+    Box(TEXT("CartHorseEarR"), Root, FVector(360.f, 7.f, 184.f), FVector(0.035f, 0.04f, 0.12f), FRotator(0.f, 0.f, -12.f));
+    // Front knees bend toward the road. Hind hocks bend back toward the cart.
+    Tube(TEXT("CartHorseLeg0"), FVector(330.f, -16.f, 98.f), FVector(346.f, -16.f, 50.f), 6.5f);
+    Tube(TEXT("CartHorseHock0"), FVector(346.f, -16.f, 50.f), FVector(334.f, -16.f, 8.f), 5.f);
+    Tube(TEXT("CartHorseLeg1"), FVector(330.f, 16.f, 98.f), FVector(346.f, 16.f, 50.f), 6.5f);
+    Tube(TEXT("CartHorseHock1"), FVector(346.f, 16.f, 50.f), FVector(334.f, 16.f, 8.f), 5.f);
+    Tube(TEXT("CartHorseLeg2"), FVector(188.f, -15.f, 100.f), FVector(170.f, -15.f, 48.f), 6.5f);
+    Tube(TEXT("CartHorseHock2"), FVector(170.f, -15.f, 48.f), FVector(184.f, -15.f, 8.f), 5.f);
+    Tube(TEXT("CartHorseLeg3"), FVector(188.f, 15.f, 100.f), FVector(170.f, 15.f, 48.f), 6.5f);
+    Tube(TEXT("CartHorseHock3"), FVector(170.f, 15.f, 48.f), FVector(184.f, 15.f, 8.f), 5.f);
+    Tube(TEXT("CartHorseTail"), FVector(176.f, 0.f, 124.f), FVector(148.f, 0.f, 92.f), 3.5f);
 
     // Hips stay facing the horse. Head and shoulders live under DriverUpper so one yaw turns both.
     Box(TEXT("DriverHips"), Root, FVector(28.f, 0.f, 90.f), FVector(0.32f, 0.38f, 0.22f));
@@ -191,9 +264,13 @@ AMemoriaCart::AMemoriaCart()
         Point->SetMobility(EComponentMobility::Movable);
         return Point;
     };
-    SeatArrel = Seat(TEXT("SeatArrel"), FVector(-80.f, 0.f, 74.f));
-    SeatElia = Seat(TEXT("SeatElia"), FVector(-80.f, -36.f, 74.f));
-    SeatTobias = Seat(TEXT("SeatTobias"), FVector(-80.f, 36.f, 74.f));
+    // North-looking field camera (+Y): a row along the road (+X) reads left to right.
+    // 32화: Elia at the front right, Arrel at the back left, Tobias on the other side
+    // and a step ahead of him. Arrel is the rider the mile rects test, and those rects
+    // are about a metre, so his seat stays on the bed rather than back at the tail board.
+    SeatElia = Seat(TEXT("SeatElia"), FVector(46.f, 36.f, 74.f));
+    SeatArrel = Seat(TEXT("SeatArrel"), FVector(-56.f, -8.f, 74.f));
+    SeatTobias = Seat(TEXT("SeatTobias"), FVector(-6.f, 40.f, 74.f));
 
     // Hard references so a later cook packs the saved looks. Quiet until the editor has written them.
     ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> Wood(WoodObject, LOAD_Quiet | LOAD_NoWarn);
@@ -206,12 +283,24 @@ AMemoriaCart::AMemoriaCart()
 
 void AMemoriaCart::EnsureLooks()
 {
-    const FLinearColor WoodColor(0.45f, 0.32f, 0.18f);
-    const FLinearColor HorseColor(0.18f, 0.13f, 0.09f);
-    const FLinearColor HoodColor(0.22f, 0.21f, 0.20f);
-    if (!WoodMaterial) WoodMaterial = CartLook(WoodPackage, WoodObject, WoodColor, 0.82f);
-    if (!HorseMaterial) HorseMaterial = CartLook(HorsePackage, HorseObject, HorseColor, 0.72f);
-    if (!HoodMaterial) HoodMaterial = CartLook(HoodPackage, HoodObject, HoodColor, 0.88f);
+    // T-27: sit with the yard boards (about linear 0.12, 0.085, 0.05). Darker than the T-24 beige.
+    // Horse is a dark bay. The hood is a dull grey-brown, distinct from both.
+    const FLinearColor WoodColor(0.11f, 0.078f, 0.046f);
+    const FLinearColor HorseColor(0.085f, 0.036f, 0.018f);
+    const FLinearColor HoodColor(0.155f, 0.145f, 0.132f);
+    auto Keep = [&](TObjectPtr<UMaterialInterface>& Slot, const TCHAR* PackageName, const TCHAR* ObjectPath, const FLinearColor& Color, float Roughness)
+    {
+        if (!Slot) Slot = CartLook(PackageName, ObjectPath, Color, Roughness);
+#if WITH_EDITOR
+        if (!IsRunningCommandlet() && Slot && !CartColorMatches(ReadCartConstant(Slot), Color))
+            if (UMaterial* Surface = Cast<UMaterial>(Slot.Get()))
+                if (WriteCartConstant(Surface, Color, Roughness))
+                    Slot = Surface;
+#endif
+    };
+    Keep(WoodMaterial, WoodPackage, WoodObject, WoodColor, 0.86f);
+    Keep(HorseMaterial, HorsePackage, HorseObject, HorseColor, 0.78f);
+    Keep(HoodMaterial, HoodPackage, HoodObject, HoodColor, 0.90f);
 }
 
 void AMemoriaCart::ApplyLooks()
@@ -224,14 +313,14 @@ void AMemoriaCart::ApplyLooks()
         if (!Mesh) continue;
         const FString Name = Mesh->GetName();
         const bool bDriver = Name.StartsWith(TEXT("Driver"));
-        const bool bHorse = Name.StartsWith(TEXT("CartHorse")) || Name.StartsWith(TEXT("CartWheel"));
+        const bool bHorse = Name.StartsWith(TEXT("CartHorse"));
         UMaterialInterface* Look = bDriver ? HoodMaterial.Get() : (bHorse ? HorseMaterial.Get() : WoodMaterial.Get());
         if (!Look)
         {
             if (UMaterialInterface* Basic = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"), nullptr, LOAD_NoWarn | LOAD_Quiet))
                 if (UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Basic, Mesh))
                 {
-                    const FLinearColor Fallback = bDriver ? FLinearColor(0.22f, 0.21f, 0.20f) : (bHorse ? FLinearColor(0.18f, 0.13f, 0.09f) : FLinearColor(0.45f, 0.32f, 0.18f));
+                    const FLinearColor Fallback = bDriver ? FLinearColor(0.155f, 0.145f, 0.132f) : (bHorse ? FLinearColor(0.085f, 0.036f, 0.018f) : FLinearColor(0.11f, 0.078f, 0.046f));
                     Mid->SetVectorParameterValue(TEXT("Color"), Fallback);
                     Look = Mid;
                 }
