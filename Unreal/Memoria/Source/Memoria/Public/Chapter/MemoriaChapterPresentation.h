@@ -134,6 +134,11 @@ private:
     void Box(UMaterialInterface* Material, const FVector& Position, const FVector& Size, const FRotator& Rotation = FRotator::ZeroRotator, bool bShadow = true);
     void Beam(UMaterialInterface* Material, const FVector& A, const FVector& B, float Width);
     void Lamp(const FVector& Position, float Radius, float Intensity, bool bPane = true);
+    // S404: a scanned Fab piece (-run=MemoriaFabProps, gitignored, see S404_REVIEW). Fab is its material tinted, or null
+    // when the piece is not on this machine, so the caller keeps its primitive; FabPiece sets it on the ground at Ground
+    // (its footprint centred there, sunk by Sink centimetres) and returns false when it is missing.
+    UMaterialInstanceDynamic* Fab(const TCHAR* Name, const FLinearColor& Tint = FLinearColor::White);
+    bool FabPiece(const TCHAR* Name, UMaterialInterface* Material, const FVector& Ground, float Scale, float Yaw, float Sink = 0.f, bool bShadow = true);
     // S344: Codex's S343 environment kit (-run=MemoriaEnvironmentAssets). Kit is one of its atlases as a material,
     // Prop stands a model on the ground, Fence runs the chain fence from post to post. Claimed are the solid tiles
     // a set piece stands on, which the ruins leave to it.

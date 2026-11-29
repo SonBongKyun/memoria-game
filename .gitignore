@@ -73,3 +73,8 @@ docs/unreal-migration/evidence/phase1o/**/*.log
 /Unreal/Memoria/Content/Characters/Mannequins/
 # Third-party animation sources imported by -run=MemoriaSwordRetarget (S312); only the retargeted clips are committed
 /Unreal/Memoria/Content/Memoria/Imported/
+
+# S404: Fab (Quixel Megascans) assets are licensed for use, not for redistribution; this repository is public.
+# The sources and their imports stay on the machine (-run=MemoriaFabProps); the chapters fall back to primitives without them.
+Unreal/ArtSource/Fab/
+Unreal/Memoria/Content/Fab/

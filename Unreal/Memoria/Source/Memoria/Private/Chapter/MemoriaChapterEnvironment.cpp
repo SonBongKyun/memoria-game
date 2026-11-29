@@ -292,6 +292,32 @@ UMaterialInstanceDynamic* AMemoriaChapterPresentation::Kit(const TCHAR* Atlas, c
     Kits.Add(Key, Result); FocusMaterials.Add(Result);
     return Result;
 }
+namespace { FString FabPath(const TCHAR* Kind, const TCHAR* Name) { return FString::Printf(TEXT("/Game/Fab/%s/%s_%s.%s_%s"), Name, Kind, Name, Kind, Name); } }
+UMaterialInstanceDynamic* AMemoriaChapterPresentation::Fab(const TCHAR* Name, const FLinearColor& Tint)
+{
+    const FString Key = FString::Printf(TEXT("Fab%s%s"), Name, *Tint.ToFColor(false).ToHex());
+    if (auto* Found = Kits.Find(Key)) return *Found;
+    if (!LoadObject<UStaticMesh>(nullptr, *FabPath(TEXT("SM"), Name), nullptr, LOAD_NoWarn | LOAD_Quiet)) return nullptr;
+    auto* Base = LoadObject<UMaterialInterface>(nullptr, *FabPath(TEXT("M"), Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+    if (!Base) return nullptr;
+    auto* Result = UMaterialInstanceDynamic::Create(Base, this, FName(*Key));
+    Result->SetVectorParameterValue(TEXT("Tint"), Tint);
+    Kits.Add(Key, Result);
+    return Result;
+}
+bool AMemoriaChapterPresentation::FabPiece(const TCHAR* Name, UMaterialInterface* Material, const FVector& Ground, float Scale, float Yaw, float Sink, bool bShadow)
+{
+    const FString Path = FabPath(TEXT("SM"), Name);
+    const auto* Mesh = Material ? LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
+    if (!Mesh) return false;
+    // The scans' pivots are not on their footprints: move the bounds' bottom centre onto Ground.
+    const FBoxSphereBounds B = Mesh->GetBounds();
+    const FRotator R(0, Yaw, 0);
+    const FVector Offset = R.RotateVector(FVector(B.Origin.X, B.Origin.Y, B.Origin.Z - B.BoxExtent.Z) * Scale);
+    Solid(*Path, Material, Ground - Offset - FVector(0, 0, Sink), FVector(Scale), R, bShadow);
+    ++KitPropCount; KitKinds.Add(FString(TEXT("Fab")) + Name);
+    return true;
+}
 void AMemoriaChapterPresentation::Prop(const TCHAR* Name, UMaterialInterface* Material, const FVector& Ground, float Yaw, const FVector& Scale, bool bShadow)
 {
     // The models are in centimetres with their origin on the ground at the centre of their footprint; their
@@ -952,8 +978,17 @@ void AMemoriaChapterPresentation::BuildSetPieces(const FDressing& Look)
         for (int32 I = 0; I < 3; ++I) Box(Stone, Steps + FVector(-I * 10.f, 0, 60.f - 18.f * I), FVector(20, T * .7f, 10));
         // The gate: two stone piers either side of the opening and a lintel above; the clerk's table and the register board.
         const FVector Gate = TileCentre(12.f, 17.f) + Ground;
-        for (const float Side : {-1.f, 1.f}) Box(Stone, Gate + FVector(Side * T, 0, 210.f), FVector(T * .9f, T * .9f, 420.f));
-        Box(Stone, Gate + FVector(0, 0, 440.f), FVector(T * 2.9f, T * .9f, 50.f));
+        // S404: Fab's scanned limestone arch and two gate pillars outside it when they are on this machine.
+        if (auto* Arch = Fab(TEXT("CastleArch"), FLinearColor(.72f, .69f, .64f)); FabPiece(TEXT("CastleArch"), Arch, Gate, 1.3f, 0.f, 2.f))
+        {
+            auto* Pillar = Fab(TEXT("GatePillar"), FLinearColor(.72f, .69f, .64f));
+            for (const float Side : {-1.f, 1.f}) FabPiece(TEXT("GatePillar"), Pillar, Gate + FVector(Side * (213.f + 46.f), -12.f, 0), 1.15f, 0.f, 2.f);
+        }
+        else
+        {
+            for (const float Side : {-1.f, 1.f}) Box(Stone, Gate + FVector(Side * T, 0, 210.f), FVector(T * .9f, T * .9f, 420.f));
+            Box(Stone, Gate + FVector(0, 0, 440.f), FVector(T * 2.9f, T * .9f, 50.f));
+        }
         const FVector Table = TileCentre(13.4f, 15.2f) + Ground;
         Box(Plank, Table + FVector(0, 0, 70.f), FVector(50, 70, 6));
         for (const float Side : {-1.f, 1.f}) Beam(Plank, Table + FVector(Side * 18.f, -26.f, 0), Table + FVector(Side * 18.f, -26.f, 68.f), 4.f);
@@ -1041,6 +1076,7 @@ void AMemoriaChapterPresentation::BuildSetPieces(const FDressing& Look)
         auto* Silt = Focus(TEXT("TroughSilt"), FLinearColor(.1f, .08f, .05f), 2, .97f);
         auto* Canvas = Focus(TEXT("CartCanvas"), FLinearColor(.2f, .19f, .15f), 1, .95f);
         auto* Glass = Focus(TEXT("UnlitLamp"), FLinearColor(.05f, .05f, .045f), 3, .3f, .4f);
+        auto* YardCart = Fab(TEXT("FarmCart"), FLinearColor(.62f, .56f, .5f));
         auto Cart = [&](const FVector& C, float Yaw, bool bCovered)
         {
             const FRotator R(0, Yaw, 0);
@@ -1109,8 +1145,18 @@ void AMemoriaChapterPresentation::BuildSetPieces(const FDressing& Look)
                     for (const float Side : {-1.f, 1.f}) Box(Board, C + FVector(Side * T * .38f, 0, 20.f), FVector(8, T * .36f, 40.f));
                 }
                 else if (Here == CartType)
+                {
                     // The goods cart by the shed's mouth has its tarpaulin half drawn back; the small one by the rail has no horse.
-                    Cart(C, X == 22 && Y == 4 ? 180.f : 90.f, X == 22 && Y == 4);
+                    // S404: Fab's scanned farm cart (its shafts along its Y) when it is on this machine.
+                    const float Yaw = X == 22 && Y == 4 ? 180.f : 90.f;
+                    const bool bCovered = X == 22 && Y == 4;
+                    if (FabPiece(TEXT("FarmCart"), YardCart, C, 1.f, Yaw + 90.f, 1.f))
+                    {
+                        const FRotator R(0, Yaw, 0);
+                        if (bCovered) Box(Canvas, C + R.RotateVector(FVector(-T * .1f, 0, 92.f)), FVector(T * .62f, T * .9f, 22.f), R);
+                    }
+                    else Cart(C, Yaw, bCovered);
+                }
             }
         // The seventh-mile post, set back a tile south of the road (the cart's right, going east): a low house, its eaves
         // toward the road, the lamp under them unlit, a dry wick inside (34화). No light is made. Kept low so it does not
@@ -1147,6 +1193,9 @@ void AMemoriaChapterPresentation::BuildSetPieces(const FDressing& Look)
         auto* Rock = Focus(TEXT("StormRock"), FLinearColor(.14f, .13f, .12f), 0, .93f);
         auto* Bark = Focus(TEXT("ThinBark"), FLinearColor(.08f, .07f, .055f), 1, .9f);
         auto* Leaf = Focus(TEXT("ThinLeaf"), FLinearColor(.07f, .085f, .04f), 1, .95f);
+        // S404: Fab's scanned boulders when they are on this machine, the mossy one for about half the big ones.
+        auto* Granite = Fab(TEXT("ForestBoulder"), FLinearColor(.6f, .58f, .56f));
+        auto* Moss = Fab(TEXT("MossyBoulder"), FLinearColor(.58f, .58f, .52f));
         for (int32 Y = 0; Y < Spec->Height; ++Y)
             for (int32 X = 0; X < Spec->Width; ++X)
             {
@@ -1156,9 +1205,16 @@ void AMemoriaChapterPresentation::BuildSetPieces(const FDressing& Look)
                 if (Here == MoundType)
                     Solid(TEXT("Sphere"), Turf, C + FVector(0, 0, -8.f), FVector(1.15f + .2f * N, 1.f + .2f * N, .42f + .1f * N), FRotator(0, 360.f * N, 0));
                 else if (Here == StoneType)
-                    Solid(*ArchitectureMesh(TEXT("SM_RubbleCluster")), Rock, C, FVector(.7f), FRotator(0, 360.f * N, 0));
+                {
+                    if (!FabPiece(TEXT("ForestBoulder"), Granite, C, .4f + .1f * N, 360.f * N, 4.f))
+                        Solid(*ArchitectureMesh(TEXT("SM_RubbleCluster")), Rock, C, FVector(.7f), FRotator(0, 360.f * N, 0));
+                }
                 else if (Here == BoulderType)
-                    Solid(TEXT("Sphere"), Rock, C + FVector(0, 0, 40.f), FVector(1.05f + .25f * N, .9f + .2f * N, .85f + .2f * N), FRotator(0, 360.f * N, 10.f * N));
+                {
+                    const bool bMoss = N > .5f;
+                    if (!FabPiece(bMoss ? TEXT("MossyBoulder") : TEXT("ForestBoulder"), bMoss ? Moss : Granite, C, bMoss ? .62f + .15f * N : 1.f + .3f * N, 360.f * N, 8.f))
+                        Solid(TEXT("Sphere"), Rock, C + FVector(0, 0, 40.f), FVector(1.05f + .25f * N, .9f + .2f * N, .85f + .2f * N), FRotator(0, 360.f * N, 10.f * N));
+                }
                 else if (Here == ThinType)
                 {
                     // A slender trunk, a few thin branches, a few leaves only on the upper ones (38화).
