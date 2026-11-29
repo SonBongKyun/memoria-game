@@ -323,7 +323,20 @@ void AMemoriaChapterPresentation::Prop(const TCHAR* Name, UMaterialInterface* Ma
     // The models are in centimetres with their origin on the ground at the centre of their footprint; their
     // front faces the camera (south) at yaw 0.
     const FString Path = FString::Printf(TEXT("%sSM_Env%s.SM_Env%s"), EnvArt, Name, Name);
-    if (!Material || !LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet)) return;
+    const auto* Kit = Material ? LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
+    if (!Kit) return;
+    // S404: from Chapter 14 on, the kit's dead tree is Fab's scanned one (6.2 m) when it is on this machine, as tall
+    // as the kit's would stand and tinted as the kit's material is, a little darker.
+    if (FCString::Strcmp(Name, TEXT("DeadTree")) == 0 && Spec && Spec->Chapter >= 14)
+    {
+        FLinearColor Tint = FLinearColor::White;
+        if (auto* Instance = Cast<UMaterialInstance>(Material)) Instance->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Tint")), Tint);
+        const FLinearColor Bleached(.5f * Tint.R, .47f * Tint.G, .43f * Tint.B);
+        const auto* Scan = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Fab/DeadTree/SM_DeadTree.SM_DeadTree"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+        const float Height = Kit->GetBounds().BoxExtent.Z * 2.f * Scale.Z;
+        if (Scan && FabPiece(TEXT("DeadTree"), Fab(TEXT("DeadTree"), Bleached), Ground, Height / (Scan->GetBounds().BoxExtent.Z * 2.f), Yaw, 4.f, bShadow))
+        { KitKinds.Add(Name); return; }
+    }
     Solid(*Path, Material, Ground, Scale, FRotator(0, Yaw, 0), bShadow);
     ++KitPropCount; KitKinds.Add(Name);
 }
@@ -1196,6 +1209,7 @@ void AMemoriaChapterPresentation::BuildSetPieces(const FDressing& Look)
         // S404: Fab's scanned boulders when they are on this machine, the mossy one for about half the big ones.
         auto* Granite = Fab(TEXT("ForestBoulder"), FLinearColor(.6f, .58f, .56f));
         auto* Moss = Fab(TEXT("MossyBoulder"), FLinearColor(.58f, .58f, .52f));
+        auto* Thin = Fab(TEXT("DeadTree"), FLinearColor(.42f, .38f, .33f));
         for (int32 Y = 0; Y < Spec->Height; ++Y)
             for (int32 X = 0; X < Spec->Width; ++X)
             {
@@ -1219,6 +1233,16 @@ void AMemoriaChapterPresentation::BuildSetPieces(const FDressing& Look)
                 {
                     // A slender trunk, a few thin branches, a few leaves only on the upper ones (38화).
                     const float Top = 250.f + 60.f * N;
+                    // S404: Fab's scanned dead tree, as tall, when it is on this machine, the few leaves high in its crown.
+                    if (FabPiece(TEXT("DeadTree"), Thin, C, (Top + 40.f) / 621.f, 360.f * N, 4.f))
+                    {
+                        for (int32 I = 0; I < 3; ++I)
+                        {
+                            const float A = 120.f * I + 360.f * N;
+                            Solid(TEXT("Sphere"), Leaf, C + FRotator(0, A, 0).RotateVector(FVector(26.f + 10.f * I, 0, Top - 10.f - 26.f * I)), FVector(.22f, .2f, .16f), FRotator(0, A, 0));
+                        }
+                        continue;
+                    }
                     Beam(Bark, C, C + FVector(0, 0, Top), 7.f + 3.f * N);
                     for (int32 I = 0; I < 3; ++I)
                     {

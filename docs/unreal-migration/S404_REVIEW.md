@@ -42,8 +42,20 @@ All are free, FBX from fab.com's Download button. Sizes are as imported (cm).
 - **Chapter 18, the east road's yard:** the three carts are the scanned farm cart (were boxes and a cylinder). The one by the shed keeps its half-drawn tarpaulin, laid over the bed.
 - **Chapters 16-17, Arcane's south gate:** the scanned limestone arch at 1.3×, with a gate pillar either side outside it (were two box piers and a lintel).
 
+## The dead tree (second pass)
+- **The leafy trees can't come in:**
+  - Every leafy Megascans or Megaplants tree on Fab comes only in the Unreal Engine format.
+  - The European Black Alder pack is in the user's library, but it supports UE up to 5.6. The launcher would not offer this 5.8 project, even with "show all projects", and only UE 5.8 is installed.
+  - Fab's only Megascans tree with an FBX download is **Dead Tree**. It is bleached, 6.2 m tall, and the Medium FBX is 14.9 MB. It imports as `DeadTree` (215 × 277 × 621).
+- **Where it is used:**
+  - **From Chapter 14 on**, the environment kit's `DeadTree` prop is the scan, as tall as the kit's would stand, tinted like the kit's material and a little darker. It stands in the ridge's stumps and the far trees. Chapters 1-13 keep the kit's tree.
+  - **Chapter 19's thin trees** are the scan at the old height. Three small leaf clusters stay high on each one, since the text gives them "a few leaves on the upper branches" (38화).
+- **Captures** (`Saved/Validation/S404Look2`):
+  - `S401Trees` and `S401Shell`: the branched trees by the road.
+  - `S385Stumps`: the dead trees past the north rim.
+
 ## Not yet
-- **Trees.** The Megascans trees on Fab (European Black Alder, Hornbeam, Silver Birch) come only in the Unreal Engine format: no FBX download, several GB each. UE 5.8 ships the Fab plugin (`Engine/Plugins/Fab`, loaded in the captures' log), so they could come in through the editor. Left for the user to decide.
+- **Leafy trees.** For the alder pack, UE 5.6 would have to be installed (tens of GB), the pack added to a 5.6 project, and its content copied over. The user chose the dead tree instead. Chapter 18's trees in leaf and its far trees keep their primitives.
 - **The arch's occlusion.** The scans' material does not open round Arrel the way `M_FocusSurface` does. In the captures (`S396HannaLeaving`, `S396Complete`) Arrel stays in sight under and past the arch, so this is left as it is.
 - **The storm road's mounds** are still the pale squashed spheres they were at S403. They were not part of this change.
 

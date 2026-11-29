@@ -21,7 +21,8 @@ namespace
 // Folder is where Fab's zip was unpacked under Unreal/ArtSource/Fab; Name is the asset name under /Game/Fab.
 struct FFabProp { const TCHAR* Folder; const TCHAR* Name; };
 const FFabProp Props[] = {{TEXT("forest_boulder"), TEXT("ForestBoulder")}, {TEXT("mossy_boulder"), TEXT("MossyBoulder")},
-    {TEXT("farm_cart"), TEXT("FarmCart")}, {TEXT("castle_arch"), TEXT("CastleArch")}, {TEXT("gate_pillars"), TEXT("GatePillar")}};
+    {TEXT("farm_cart"), TEXT("FarmCart")}, {TEXT("castle_arch"), TEXT("CastleArch")}, {TEXT("gate_pillars"), TEXT("GatePillar")},
+    {TEXT("dead_tree"), TEXT("DeadTree")}};
 // The one file in Dir that ends with Suffix ("*.fbx", "*_BaseColor.jpg").
 FString Find(const FString& Dir, const FString& Suffix)
 {

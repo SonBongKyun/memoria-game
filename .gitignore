@@ -78,3 +78,5 @@ docs/unreal-migration/evidence/phase1o/**/*.log
 # The sources and their imports stay on the machine (-run=MemoriaFabProps); the chapters fall back to primitives without them.
 Unreal/ArtSource/Fab/
 Unreal/Memoria/Content/Fab/
+Unreal/Memoria/Content/Megascans/
+Unreal/Memoria/Content/MSPresets/
