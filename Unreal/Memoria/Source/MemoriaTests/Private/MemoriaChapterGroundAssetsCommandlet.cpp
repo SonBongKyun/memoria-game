@@ -24,7 +24,10 @@ const FGroundTexture Textures[] = {{TEXT("belt_soil"), TEXT("T_BeltSoil")}, {TEX
     {TEXT("seam_soil"), TEXT("T_SeamSoil")}, {TEXT("seam_paved"), TEXT("T_SeamPaved")},   // S371
     {TEXT("forest_soil"), TEXT("T_ForestSoil")}, {TEXT("forest_paved"), TEXT("T_ForestPaved")},   // S372
     {TEXT("coast_soil"), TEXT("T_CoastSoil")}, {TEXT("coast_paved"), TEXT("T_CoastPaved")},   // S373
-    {TEXT("clearing_soil"), TEXT("T_ClearingSoil")}, {TEXT("clearing_paved"), TEXT("T_ClearingPaved")}};   // S374
+    {TEXT("clearing_soil"), TEXT("T_ClearingSoil")}, {TEXT("clearing_paved"), TEXT("T_ClearingPaved")},   // S374
+    // S406 (Round 10, Grok T-30 T2 and T3, SAFE): the dry pasture and Arcane's grey cobbles, darkened in linear light to
+    // sit beside the painted roads under one ground Tint (see S406_REVIEW).
+    {TEXT("pasture_soil"), TEXT("T_PastureSoil")}, {TEXT("arcane_paved"), TEXT("T_ArcanePaved")}};
 template<class T> T* Find(const FString& Name) { return LoadObject<T>(nullptr, *(Base + Name + TEXT(".") + Name), nullptr, LOAD_NoWarn | LOAD_Quiet); }
 template<class T> T* Node(UMaterial* M) { auto* N = NewObject<T>(M); M->GetExpressionCollection().AddExpression(N); return N; }
 bool Save(UObject* Object)

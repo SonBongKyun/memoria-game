@@ -175,7 +175,7 @@ const AMemoriaChapterPresentation::FDressing& AMemoriaChapterPresentation::Dress
     if (InMap == TEXT("verdan_return")) return VerdanAgain;
     // S385 The farmhouse under the ridge: dry fields and stumps under a grey sky going to a night with no fire
     // (22화: "불은 피우지 않았다"); the farm earth, a trodden road, cool light; no lamps.
-    static const FDressing Ridge{TEXT("T_BeltSoil"), TEXT("T_ClearingPaved"),
+    static const FDressing Ridge{TEXT("T_PastureSoil"), TEXT("T_ClearingPaved"),
         FLinearColor(.94f, .93f, .86f), FLinearColor(.065f, .058f, .046f), FLinearColor(.075f, .07f, .062f), FLinearColor(.066f, .062f, .056f),
         FLinearColor(.055f, .042f, .03f), FLinearColor(.08f, .075f, .065f), FLinearColor(.03f, .03f, .032f),
         FLinearColor(1.f, .7f, .4f), FLinearColor(.5f, .52f, .58f), FLinearColor(.06f, .062f, .068f), FLinearColor(.84f, .84f, .86f),
@@ -185,7 +185,7 @@ const AMemoriaChapterPresentation::FDressing& AMemoriaChapterPresentation::Dress
     if (InMap == TEXT("ridge_farmhouse")) return Ridge;
     // S389 The dry wells: a dry pasture past noon (24화: "정오가 지난 뒤"), wind with little to break it; warm, plain
     // daylight; no lamps.
-    static const FDressing Wells{TEXT("T_BeltSoil"), TEXT("T_ClearingPaved"),
+    static const FDressing Wells{TEXT("T_PastureSoil"), TEXT("T_ClearingPaved"),
         FLinearColor(1.f, .97f, .88f), FLinearColor(.07f, .062f, .048f), FLinearColor(.08f, .074f, .064f), FLinearColor(.07f, .066f, .058f),
         FLinearColor(.06f, .045f, .03f), FLinearColor(.09f, .08f, .065f), FLinearColor(.03f, .03f, .032f),
         FLinearColor(1.f, .7f, .4f), FLinearColor(.6f, .62f, .66f), FLinearColor(.07f, .068f, .066f), FLinearColor(.9f, .88f, .82f),
@@ -195,7 +195,7 @@ const AMemoriaChapterPresentation::FDressing& AMemoriaChapterPresentation::Dress
     if (InMap == TEXT("dry_wells")) return Wells;
     // S398 The east road: late afternoon sinking toward evening on an open road (32화: "길 위로 비치는 빛이 낮아졌다";
     // 35화: "해는 수레 뒤쪽으로 더 낮아져"); the light low and warm from the west, behind the cart; no lamps lit.
-    static const FDressing East{TEXT("T_BeltSoil"), TEXT("T_ClearingPaved"),
+    static const FDressing East{TEXT("T_PastureSoil"), TEXT("T_ClearingPaved"),
         FLinearColor(1.f, .93f, .8f), FLinearColor(.07f, .06f, .045f), FLinearColor(.08f, .072f, .06f), FLinearColor(.07f, .064f, .055f),
         FLinearColor(.06f, .045f, .03f), FLinearColor(.09f, .08f, .065f), FLinearColor(.03f, .03f, .032f),
         FLinearColor(1.f, .62f, .34f), FLinearColor(.58f, .56f, .6f), FLinearColor(.07f, .065f, .06f), FLinearColor(.92f, .82f, .68f),
@@ -205,7 +205,7 @@ const AMemoriaChapterPresentation::FDressing& AMemoriaChapterPresentation::Dress
     if (InMap == TEXT("east_road")) return East;
     // S401 The storm road: evening after the yard, purple left low in the eastern sky after the storm (37화); cooler,
     // dimmer light than the east road; no lamps.
-    static const FDressing Storm{TEXT("T_BeltSoil"), TEXT("T_ClearingPaved"),
+    static const FDressing Storm{TEXT("T_PastureSoil"), TEXT("T_ClearingPaved"),
         FLinearColor(.9f, .86f, .9f), FLinearColor(.065f, .058f, .05f), FLinearColor(.075f, .068f, .062f), FLinearColor(.066f, .06f, .056f),
         FLinearColor(.055f, .042f, .03f), FLinearColor(.085f, .075f, .07f), FLinearColor(.03f, .03f, .034f),
         FLinearColor(1.f, .62f, .4f), FLinearColor(.56f, .52f, .62f), FLinearColor(.066f, .062f, .066f), FLinearColor(.84f, .76f, .82f),
@@ -214,7 +214,7 @@ const AMemoriaChapterPresentation::FDressing& AMemoriaChapterPresentation::Dress
         30, false, true};
     if (InMap == TEXT("storm_road")) return Storm;
     // S393 Arcane: grey stone streets at noon under a grey sky (25화); cold, even light; no lamps by day.
-    static const FDressing Arcane{TEXT("T_BeltSoil"), TEXT("T_SeamPaved"),
+    static const FDressing Arcane{TEXT("T_BeltSoil"), TEXT("T_ArcanePaved"),
         FLinearColor(.82f, .84f, .88f), FLinearColor(.06f, .062f, .066f), FLinearColor(.075f, .076f, .08f), FLinearColor(.066f, .067f, .07f),
         FLinearColor(.05f, .042f, .034f), FLinearColor(.07f, .07f, .075f), FLinearColor(.03f, .03f, .032f),
         FLinearColor(1.f, .74f, .46f), FLinearColor(.56f, .58f, .64f), FLinearColor(.06f, .062f, .068f), FLinearColor(.8f, .82f, .86f),
