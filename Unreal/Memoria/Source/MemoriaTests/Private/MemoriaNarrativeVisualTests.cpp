@@ -5,6 +5,7 @@
 #include "Engine/GameInstance.h"
 #include "Narrative/MemoriaNarrativeData.h"
 #include "Narrative/MemoriaNarrativeSubsystem.h"
+#include "Narrative/MemoriaManuscript.h"
 #include "Run/MemoriaRunSubsystem.h"
 #include "JsonObjectConverter.h"
 #include "Blueprint/WidgetTree.h"
@@ -13,12 +14,21 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualCoverage,"MemoriaVisual.ArtworkCoverage"
 bool FVisualCoverage::RunTest(const FString&)
 {
     // S371: plus the Seam's splash, three of its pictures and Sable's portrait; S372: the forest's four (one more was set aside: it shows a fourth companion); S373: the coast's two (pictures with breaking surf set aside: the manuscript's coast has no water).
-    TestEqual(TEXT("Eighty-one sources: S380 dropped first light, the ridgeline, the living streets, the shell voices and the city in the rock (Gemini T-4); S385 added Tobias's face and his desk; S386 the silver-haired Elia; S393 Kairos's face, Arcane and his unsent report; S401 Nera's face; S403 thirteen Round 10 pictures"),MemoriaNarrativeArtwork::Sources().Num(),95);
+    TestEqual(TEXT("Eighty-one sources: S380 dropped first light, the ridgeline, the living streets, the shell voices and the city in the rock (Gemini T-4); S385 added Tobias's face and his desk; S386 the silver-haired Elia; S393 Kairos's face, Arcane and his unsent report; S401 Nera's face; S403 thirteen Round 10 pictures; S405 six more"),MemoriaNarrativeArtwork::Sources().Num(),101);
     for(const auto& Entry:MemoriaNarrativeArtwork::Sources())
     {
         auto* Texture=MemoriaNarrativeArtwork::Load(Entry.Source);
         if(TestNotNull(Entry.Source,Texture))TestTrue(*FString::Printf(TEXT("Decoded source dimensions %s %dx%d"),Entry.Source,Texture->GetSizeX(),Texture->GetSizeY()),Texture->GetSizeX()>200 && Texture->GetSizeY()>200);
     }
+    // S405: every Round 10 picture shows in its scene, some from a row inside it, and is one of the sources.
+    for(const FString& Group:MemoriaManuscript::SceneGroups())
+        if(const FString Picture=MemoriaManuscript::ScenePicture(Group);!Picture.IsEmpty())
+        {
+            int32 Shown=0;
+            if(const auto* Scene=MemoriaManuscript::BuildScene(GetTransientPackage(),Group,0))for(const auto& Row:Scene->Definition.Rows)Shown+=Row.Presentation.bHasCg && Row.Presentation.Cg==Picture;
+            TestEqual(*(TEXT("Round 10 picture comes in once: ")+Group),Shown,1);
+            TestNotNull(*(TEXT("Round 10 picture resolves: ")+Group),MemoriaNarrativeArtwork::Load(MemoriaNarrativeArtwork::CgSource(Picture)));
+        }
     auto Check=[&](const FMemoriaNarrativePresentation& P)
     {
         if(P.bHasCg && !P.Cg.IsEmpty())TestNotNull(*(TEXT("Every imported CG resolves: ")+P.Cg),MemoriaNarrativeArtwork::Load(MemoriaNarrativeArtwork::CgSource(P.Cg)));

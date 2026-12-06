@@ -113,7 +113,7 @@ bool FStormRoadS401Test::RunTest(const FString&)
                     if (Who == TEXT("Tobias")) bFaces &= R.Presentation.Portrait == TEXT("tobias_neutral");
                     if (Who == TEXT("Veil") || Who == TEXT("Courier") || Who == TEXT("Envoy") || Who == TEXT("Driver")) bFaces &= !R.Presentation.bHasPortrait;
                     // The storm pictures are UNSAFE (drawn swords): only black.
-                    if (R.Presentation.bHasCg) bDark &= R.Presentation.Cg.IsEmpty() || (I == 0 && R.Presentation.Cg == ScenePicture(G));
+                    if (R.Presentation.bHasCg) bDark &= R.Presentation.Cg.IsEmpty() || (R.Presentation.Cg == ScenePicture(G));
                     bNoDraw &= !R.Text.NarrateKo.Contains(TEXT("칼을 뽑")) && !R.Text.NarrateKo.Contains(TEXT("검을 뽑아"));
                 }
             }

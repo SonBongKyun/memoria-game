@@ -112,6 +112,13 @@ const TArray<FMemoriaArtworkSource>& Sources()
         {TEXT("res://assets/cg/generated/r10/cg_ch18_unlit_post.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch18_unlit_post"), false},
         {TEXT("res://assets/cg/generated/r10/cg_ch19_purple_storm.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch19_purple_storm"), false},
         {TEXT("res://assets/cg/generated/r10/cg_ch19_thin_trees.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch19_thin_trees"), false},
+        // S405 Round 10: Gemini's G8-G13 for Chapters 18-19.
+        {TEXT("res://assets/cg/generated/r10/cg_ch18_cart_second_mile.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch18_cart_second_mile"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch18_kairos_panel.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch18_kairos_panel"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch18_yard_scar.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch18_yard_scar"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch19_hands_over_book.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch19_hands_over_book"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch19_nera_seals.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch19_nera_seals"), false},
+        {TEXT("res://assets/cg/generated/r10/cg_ch19_veil_rubbing.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_cg_ch19_veil_rubbing"), false},
         // S401 Chapter 19 (36화, 39화): Nera's face (Gemini T-23: SAFE).
         {TEXT("res://assets/portraits/nera_face_neutral.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_nera_face_neutral"), false},
         {TEXT("res://assets/cg/generated/env_gray_belt_panorama.png"), TEXT("/Game/Memoria/Presentation/Dialogue/T_env_gray_belt_panorama"), false},

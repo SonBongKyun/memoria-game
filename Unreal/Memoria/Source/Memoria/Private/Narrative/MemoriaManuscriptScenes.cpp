@@ -2661,33 +2661,49 @@ namespace MemoriaManuscript
 {
 bool IsScene(const FString& Group) { return Scenes().Contains(Group); }
 TArray<FString> SceneGroups() { TArray<FString> Out; Scenes().GetKeys(Out); return Out; }
-FString ScenePicture(const FString& Group)
+namespace
+{
+// A Round 10 picture and where it stands in its scene: from the row whose English starts with From (the first row
+// when null) until the row starting with Until, where the scene goes back to black (to the end when null).
+struct FScenePicture { const TCHAR* Path; const TCHAR* From = nullptr; const TCHAR* Until = nullptr; };
+const TMap<FString, FScenePicture>& ScenePictures()
 {
     // S403 (Round 10): new pictures drawn for scenes that played on black (Gemini T-29 G-set, Grok T-30 K-set, checked
-    // against ART-PROMPTS-R10's canon list). Each opens its scene; the rows after it keep what they had.
-    static const TMap<FString, FString> Values = {
-        {TEXT("ms_ridge_night"), TEXT("res://assets/cg/generated/r10/cg_ch14_roofless_night.png")}, // 22화: the roofless farmhouse, a night with no fire (Gemini G1)
-        {TEXT("ms_ridge_third"), TEXT("res://assets/cg/generated/r10/cg_ch14_tobias_dawn.png")}, // 23화: first light, Tobias down the slope (Gemini G2)
-        {TEXT("ms_wells_pasture"), TEXT("res://assets/cg/generated/r10/cg_ch15_dry_wells_pasture.png")}, // 24화: the dry pasture and its two wells (Grok K1)
-        {TEXT("ms_wells_dry"), TEXT("res://assets/cg/generated/r10/cg_ch15_two_books.png")}, // 24화: the two books between the wells, one opened by itself (Gemini G3)
-        {TEXT("ms_arcane_booth"), TEXT("res://assets/cg/generated/r10/cg_ch16_third_booth.png")}, // 25화: the third booth, the old man and the child (Gemini G4)
-        {TEXT("ms_leave_relay"), TEXT("res://assets/cg/generated/r10/cg_ch17_candle_room.png")}, // 27화: the short candle, the book on her knees (Gemini G5)
-        {TEXT("ms_leave_hanna"), TEXT("res://assets/cg/generated/r10/cg_ch17_hanna_board.png")}, // 28화: Hanna and her board (Gemini G6)
-        {TEXT("ms_leave_lullaby"), TEXT("res://assets/cg/generated/r10/cg_ch17_lullaby.png")}, // 30화: the loaves, the humming, her hand at her throat (Gemini G7)
-        {TEXT("ms_leave_gate"), TEXT("res://assets/cg/generated/r10/cg_ch17_south_gate.png")}, // 30화: out under the south gate (Grok K2)
-        {TEXT("ms_east_rest"), TEXT("res://assets/cg/generated/r10/cg_ch18_fourth_mile_bend.png")}, // 32화: the fourth-mile bend (Grok K3)
-        {TEXT("ms_east_post"), TEXT("res://assets/cg/generated/r10/cg_ch18_unlit_post.png")}, // 34화: the seventh-mile post, its lamp unlit (Grok K4)
-        {TEXT("ms_storm_wind"), TEXT("res://assets/cg/generated/r10/cg_ch19_purple_storm.png")}, // 37화: the third-district storm (Grok K5)
-        {TEXT("ms_storm_trees"), TEXT("res://assets/cg/generated/r10/cg_ch19_thin_trees.png")}, // 38화: in among the thin trees (Grok K6)
+    // against ART-PROMPTS-R10's canon list). Most open their scene; the rows after keep what they had.
+    static const TMap<FString, FScenePicture> Values = {
+        {TEXT("ms_ridge_night"), {TEXT("res://assets/cg/generated/r10/cg_ch14_roofless_night.png")}}, // 22화: the roofless farmhouse, a night with no fire (Gemini G1)
+        {TEXT("ms_ridge_third"), {TEXT("res://assets/cg/generated/r10/cg_ch14_tobias_dawn.png")}}, // 23화: first light, Tobias down the slope (Gemini G2)
+        {TEXT("ms_wells_pasture"), {TEXT("res://assets/cg/generated/r10/cg_ch15_dry_wells_pasture.png")}}, // 24화: the dry pasture and its two wells (Grok K1)
+        {TEXT("ms_wells_dry"), {TEXT("res://assets/cg/generated/r10/cg_ch15_two_books.png")}}, // 24화: the two books between the wells, one opened by itself (Gemini G3)
+        {TEXT("ms_arcane_booth"), {TEXT("res://assets/cg/generated/r10/cg_ch16_third_booth.png")}}, // 25화: the third booth, the old man and the child (Gemini G4)
+        {TEXT("ms_leave_relay"), {TEXT("res://assets/cg/generated/r10/cg_ch17_candle_room.png")}}, // 27화: the short candle, the book on her knees (Gemini G5)
+        {TEXT("ms_leave_hanna"), {TEXT("res://assets/cg/generated/r10/cg_ch17_hanna_board.png")}}, // 28화: Hanna and her board (Gemini G6)
+        {TEXT("ms_leave_lullaby"), {TEXT("res://assets/cg/generated/r10/cg_ch17_lullaby.png")}}, // 30화: the loaves, the humming, her hand at her throat (Gemini G7)
+        {TEXT("ms_leave_gate"), {TEXT("res://assets/cg/generated/r10/cg_ch17_south_gate.png")}}, // 30화: out under the south gate (Grok K2)
+        {TEXT("ms_east_rest"), {TEXT("res://assets/cg/generated/r10/cg_ch18_fourth_mile_bend.png")}}, // 32화: the fourth-mile bend (Grok K3)
+        {TEXT("ms_east_post"), {TEXT("res://assets/cg/generated/r10/cg_ch18_unlit_post.png")}}, // 34화: the seventh-mile post, its lamp unlit (Grok K4)
+        {TEXT("ms_storm_wind"), {TEXT("res://assets/cg/generated/r10/cg_ch19_purple_storm.png")}}, // 37화: the third-district storm (Grok K5)
+        {TEXT("ms_storm_trees"), {TEXT("res://assets/cg/generated/r10/cg_ch19_thin_trees.png")}}, // 38화: in among the thin trees (Grok K6)
+        // S405 (Round 10, Gemini G8-G13, all SAFE in GEMINI_T29_ART_REVIEW). The yard and the storm pictures show a moment
+        // inside their scenes, so they come in on that row and leave when it passes.
+        {TEXT("ms_east_cart"), {TEXT("res://assets/cg/generated/r10/cg_ch18_cart_second_mile.png")}}, // 33화: the cart at the second mile (Gemini G8)
+        {TEXT("ms_east_panel"), {TEXT("res://assets/cg/generated/r10/cg_ch18_kairos_panel.png")}}, // 34화: Kairos before the obsidian panel (Gemini G10)
+        {TEXT("ms_east_yard"), {TEXT("res://assets/cg/generated/r10/cg_ch18_yard_scar.png"), TEXT("The man looked up:"), TEXT("Arrel drew his thumb out")}}, // 35화: the scarred man, Arrel's hand on the sheathed hilt (Gemini G9)
+        {TEXT("ms_storm_nera"), {TEXT("res://assets/cg/generated/r10/cg_ch19_nera_seals.png")}}, // 36화: Nera's first seal in the wax (Gemini G12)
+        {TEXT("ms_storm_burn"), {TEXT("res://assets/cg/generated/r10/cg_ch19_hands_over_book.png"), TEXT("The two hands locked."), TEXT("The grass by the road began")}}, // 37화: the hands over the open book (Gemini G11)
+        {TEXT("ms_storm_rubbing"), {TEXT("res://assets/cg/generated/r10/cg_ch19_veil_rubbing.png")}}, // 39화: Veil's hand over the rubbing (Gemini G13 v2)
     };
-    const FString* Found = Values.Find(Group); return Found ? *Found : FString();
+    return Values;
 }
+}
+FString ScenePicture(const FString& Group) { const auto* Found = ScenePictures().Find(Group); return Found ? FString(Found->Path) : FString(); }
 UMemoriaFieldAsset* BuildScene(UObject* Outer, const FString& Group, int32 Burned)
 {
     const auto* Lines = Scenes().Find(Group);
     if (!Lines) return nullptr;
     auto* Asset = NewObject<UMemoriaFieldAsset>(Outer);
     Asset->Definition.Id = Group; Asset->Definition.IndexMappingVersion = 1;
+    const FScenePicture* Picture = ScenePictures().Find(Group);
     for (int32 I = 0; I < Lines->Num(); ++I)
     {
         const FLine& L = (*Lines)[I];
@@ -2705,7 +2721,8 @@ UMemoriaFieldAsset* BuildScene(UObject* Outer, const FString& Group, int32 Burne
         else { T.bHasNarrate = true; T.Narrate = En; T.bHasNarrateKo = true; T.NarrateKo = Ko; }
         if (L.Portrait) { Row.Presentation.bHasPortrait = true; Row.Presentation.Portrait = L.Portrait; }
         if (L.Cg) { Row.Presentation.bHasCg = true; Row.Presentation.Cg = L.Cg; }
-        if (I == 0) if (const FString Picture = ScenePicture(Group); !Picture.IsEmpty()) { Row.Presentation.bHasCg = true; Row.Presentation.Cg = Picture; }
+        if (Picture && (Picture->From ? FString(L.En).StartsWith(Picture->From) : I == 0)) { Row.Presentation.bHasCg = true; Row.Presentation.Cg = Picture->Path; }
+        else if (Picture && Picture->Until && FString(L.En).StartsWith(Picture->Until)) { Row.Presentation.bHasCg = true; Row.Presentation.Cg = FString(); }
         Asset->Definition.Rows.Add(Row);
     }
     return Asset;

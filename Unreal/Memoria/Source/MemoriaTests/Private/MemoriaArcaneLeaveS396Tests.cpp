@@ -132,7 +132,7 @@ bool FArcaneLeaveS396Test::RunTest(const FString&)
                     if (Who == TEXT("Gate Clerk")) bFaces &= !R.Presentation.bHasPortrait;
                     if (Who == TEXT("Elia")) bFaces &= R.Presentation.Portrait.StartsWith(TEXT("elia_"));
                     // The room on black (each room scene opens on Dark); the streets over the city from above.
-                    const bool bDrawn = I == 0 && R.Presentation.Cg == ScenePicture(G); // S403: Round 10 pictures
+                    const bool bDrawn = R.Presentation.Cg == ScenePicture(G); // S403: Round 10 pictures
                     if (R.Presentation.bHasCg) { bArt &= bDrawn || (bStreet ? R.Presentation.Cg == Panorama : (I == 0 && R.Presentation.Cg.IsEmpty() && G != TEXT("ms_leave_out"))); bStreetArt |= bStreet; }
                     if (I == 0 && !bStreet && G != TEXT("ms_leave_out")) bArt &= R.Presentation.bHasCg && (R.Presentation.Cg.IsEmpty() || bDrawn);
                 }

@@ -127,7 +127,7 @@ bool FEastRoadS398Test::RunTest(const FString&)
                     // Kairos and the three are never in one scene.
                     bKairosApart &= bKairos ? !(Who == TEXT("Arrel") || Who == TEXT("Elia") || Who == TEXT("Tobias")) : Who != TEXT("Kairos");
                     // Black, except Kairos's own room over his unsent-report desk.
-                    if (R.Presentation.bHasCg) bArt &= R.Presentation.Cg.IsEmpty() || (bKairos && R.Presentation.Cg == Unsent) || (I == 0 && R.Presentation.Cg == ScenePicture(G));
+                    if (R.Presentation.bHasCg) bArt &= R.Presentation.Cg.IsEmpty() || (bKairos && R.Presentation.Cg == Unsent) || (R.Presentation.Cg == ScenePicture(G));
                 }
             }
     TestTrue(TEXT("Rows indexed, in Korean"), bRows);
@@ -318,7 +318,7 @@ private:
         {TEXT("field:ms_east_third_mile:6"), TEXT("S398Ordinary")}, {TEXT("field:ms_east_rest:34"), TEXT("S398IllWatch")},
         {TEXT("field:ms_east_panel:7"), TEXT("S398SilenceUnderBreath")}, {TEXT("field:ms_east_panel:16"), TEXT("S398NotTheHandle")},
         {TEXT("field:ms_east_panel:19"), TEXT("S398KairosBack")}, {TEXT("field:ms_east_post:13"), TEXT("S398DriverTurns")},
-        {TEXT("field:ms_east_yard:9"), TEXT("S398DryTrough")}, {TEXT("field:ms_east_yard:11"), TEXT("S398Scar")},
+        {TEXT("field:ms_east_yard:9"), TEXT("S398DryTrough")}, {TEXT("field:ms_east_yard:11"), TEXT("S398Scar")}, {TEXT("field:ms_east_yard:14"), TEXT("S398LooksUp")},
         {TEXT("field:ms_east_yard:19"), TEXT("S398NotRemember")}, {TEXT("field:ms_east_onward:6"), TEXT("S398GetIn")},
         {TEXT("field:ms_east_onward:23"), TEXT("S398OntoTheRoad")}};
 };
